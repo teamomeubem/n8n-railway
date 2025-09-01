@@ -1,0 +1,312 @@
+{
+  "name": "gera fatura cartão",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Pega todos os dados de entrada\nconst dados = $input.all().map(item => item.json);\n\n// CAPTURA DO CHAT ID (copiado do primeiro código)\nconst chatID = $('Information Extractor1').first().json.output['Chat ID'];\n\n// Informações do cartão/pessoa das sheets específicas com validações\nconst nomeCompleto = $('Get row(s) in sheet4').first().json['Nome Completo'] || 'Nome não informado';\nconst nomeCartao = $('Get row(s) in sheet3').first().json['Nome do Cartão'] || 'Cartão Itaú';\nconst vencimento = $('Get row(s) in sheet3').first().json.Vencimento || '';\nconst valorTotal = $('Get row(s) in sheet3').first().json['Valor Total'] || 0;\nconst valorMinimo = $('Get row(s) in sheet3').first().json['Valor Mínimo'] || 0;\nconst status = $('Get row(s) in sheet3').first().json.Status || 'Pendente';\nconst ultimosDigitos = $('Get row(s) in sheet3').first().json['Últimos 4 Dígitos'] || '0000';\n\n// Debug - vamos ver os valores que estão chegando\nconsole.log('Valor Total recebido:', valorTotal, 'Tipo:', typeof valorTotal);\nconsole.log('Valor Mínimo recebido:', valorMinimo, 'Tipo:', typeof valorMinimo);\n\n// Função para formatar data brasileira\nfunction formatarData(data) {\n    if (!data) return '';\n    const d = new Date(data);\n    return d.toLocaleDateString('pt-BR');\n}\n\n// Função simplificada para formatar valor - APENAS adiciona R$ se não tiver\nfunction formatarValor(valor) {\n    if (!valor || valor === '' || valor === null || valor === undefined) {\n        return 'R$ 0,00';\n    }\n    \n    // Se já tem R$, retorna como está\n    if (valor.toString().includes('R$')) {\n        return valor.toString();\n    }\n    \n    // Se é um número puro, formata normalmente\n    if (typeof valor === 'number' || (!isNaN(parseFloat(valor)) && !valor.toString().includes(','))) {\n        const numero = parseFloat(valor);\n        return numero.toLocaleString('pt-BR', {\n            style: 'currency',\n            currency: 'BRL'\n        });\n    }\n    \n    // Para outros casos, apenas adiciona R$ na frente\n    return `R$ ${valor}`;\n}\n\n// Função para extrair valor numérico (para cálculos)\nfunction extrairValorNumerico(valor) {\n    if (!valor) return 0;\n    \n    // Remove R$, espaços e converte vírgula para ponto\n    let valorLimpo = valor.toString()\n        .replace(/R\\$\\s?/, '')\n        .replace(/\\./g, '') // Remove pontos de milhar\n        .replace(',', '.'); // Troca vírgula decimal por ponto\n    \n    const numero = parseFloat(valorLimpo);\n    return isNaN(numero) ? 0 : numero;\n}\n\n// Gera o HTML da fatura com design corporativo do Itaú\nlet html = `\n<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Fatura do Cartão - Banco Itaú</title>\n    <style>\n        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');\n\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n\n        body {\n            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;\n            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);\n            color: #2c3e50;\n            margin: 0;\n            padding: 20px;\n            line-height: 1.6;\n        }\n\n        .container {\n            max-width: 800px;\n            background: white;\n            margin: 0 auto;\n            border-radius: 16px;\n            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);\n            border: 1px solid rgba(0, 41, 115, 0.1);\n            overflow: hidden;\n        }\n\n        .header {\n            background: linear-gradient(135deg, #002973 0%, #0066cc 100%);\n            color: white;\n            padding: 30px 40px;\n            position: relative;\n            overflow: hidden;\n        }\n\n        .header::before {\n            content: '';\n            position: absolute;\n            top: 0;\n            right: 0;\n            width: 200px;\n            height: 200px;\n            background: rgba(253, 114, 0, 0.1);\n            border-radius: 50%;\n            transform: translate(50%, -50%);\n        }\n\n        .header-content {\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n            position: relative;\n            z-index: 1;\n        }\n\n        .logo-section {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n        }\n\n        .logo {\n            width: 60px;\n            height: 60px;\n            background: #fd7200;\n            border-radius: 12px;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-weight: 700;\n            font-size: 24px;\n            color: white;\n        }\n\n        .bank-info {\n            text-align: right;\n            font-size: 0.9rem;\n            line-height: 1.5;\n        }\n\n        .bank-info strong {\n            display: block;\n            font-size: 1.1rem;\n            margin-bottom: 5px;\n        }\n\n        .content {\n            padding: 40px;\n        }\n\n        .page-title {\n            text-align: center;\n            color: #002973;\n            font-size: 2rem;\n            font-weight: 700;\n            margin-bottom: 40px;\n            text-transform: uppercase;\n            letter-spacing: 2px;\n            position: relative;\n        }\n\n        .page-title::after {\n            content: '';\n            position: absolute;\n            bottom: -10px;\n            left: 50%;\n            transform: translateX(-50%);\n            width: 80px;\n            height: 4px;\n            background: linear-gradient(90deg, #fd7200, #ff9500);\n            border-radius: 2px;\n        }\n\n        .section {\n            margin-bottom: 35px;\n            background: #f8f9fa;\n            border-radius: 12px;\n            padding: 25px;\n            border-left: 4px solid #fd7200;\n        }\n\n        .section-title {\n            font-size: 1.2rem;\n            font-weight: 600;\n            color: #002973;\n            margin-bottom: 20px;\n            display: flex;\n            align-items: center;\n            gap: 10px;\n        }\n\n        .section-title::before {\n            content: '';\n            width: 8px;\n            height: 8px;\n            background: #fd7200;\n            border-radius: 50%;\n        }\n\n        .info-grid {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n            gap: 20px;\n        }\n\n        .field {\n            background: white;\n            padding: 15px;\n            border-radius: 8px;\n            border: 1px solid #e9ecef;\n            transition: transform 0.2s ease, box-shadow 0.2s ease;\n        }\n\n        .field:hover {\n            transform: translateY(-2px);\n            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);\n        }\n\n        .label {\n            font-weight: 600;\n            color: #6c757d;\n            font-size: 0.85rem;\n            text-transform: uppercase;\n            letter-spacing: 0.5px;\n            margin-bottom: 5px;\n        }\n\n        .value {\n            color: #2c3e50;\n            font-weight: 500;\n            font-size: 1rem;\n            word-wrap: break-word;\n        }\n\n        .table-container {\n            background: white;\n            border-radius: 12px;\n            overflow: hidden;\n            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);\n            margin-top: 25px;\n        }\n\n        .table {\n            width: 100%;\n            border-collapse: collapse;\n            font-size: 0.95rem;\n        }\n\n        .table th {\n            background: linear-gradient(135deg, #002973 0%, #0066cc 100%);\n            color: white;\n            padding: 16px 20px;\n            text-transform: uppercase;\n            font-weight: 600;\n            letter-spacing: 0.5px;\n            font-size: 0.85rem;\n            text-align: left;\n        }\n\n        .table td {\n            padding: 16px 20px;\n            border-bottom: 1px solid #e9ecef;\n            transition: background-color 0.2s ease;\n        }\n\n        .table tr:hover td {\n            background-color: #f8f9fa;\n        }\n\n        .table tr:nth-child(even) td {\n            background-color: #fafbfc;\n        }\n\n        .total-row td {\n            font-weight: 700;\n            background: linear-gradient(135deg, #fff5e6 0%, #ffe0cc 100%) !important;\n            color: #d63384;\n            border-top: 2px solid #fd7200;\n            font-size: 1.05rem;\n        }\n\n        .financial-summary {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n            gap: 20px;\n            margin-top: 30px;\n        }\n\n        .summary-card {\n            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n            color: white;\n            padding: 20px;\n            border-radius: 12px;\n            text-align: center;\n            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);\n        }\n\n        .summary-card.total {\n            background: linear-gradient(135deg, #fd7200 0%, #ff9500 100%);\n            box-shadow: 0 8px 25px rgba(253, 114, 0, 0.3);\n        }\n\n        .summary-card.minimo {\n            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);\n            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);\n        }\n\n        .summary-label {\n            font-size: 0.9rem;\n            opacity: 0.9;\n            margin-bottom: 8px;\n            text-transform: uppercase;\n            letter-spacing: 0.5px;\n        }\n\n        .summary-value {\n            font-size: 1.5rem;\n            font-weight: 700;\n        }\n\n        .footer {\n            background: #f8f9fa;\n            padding: 25px 40px;\n            text-align: center;\n            font-size: 0.85rem;\n            color: #6c757d;\n            border-top: 1px solid #e9ecef;\n            line-height: 1.6;\n        }\n\n        .footer-links {\n            margin-top: 15px;\n            display: flex;\n            justify-content: center;\n            gap: 20px;\n            flex-wrap: wrap;\n        }\n\n        .footer-link {\n            color: #002973;\n            text-decoration: none;\n            font-weight: 500;\n            padding: 5px 10px;\n            border-radius: 20px;\n            transition: background-color 0.2s ease;\n        }\n\n        .footer-link:hover {\n            background-color: #e9ecef;\n        }\n\n        .status-badge {\n            display: inline-block;\n            padding: 8px 16px;\n            border-radius: 20px;\n            font-size: 0.8rem;\n            font-weight: 600;\n            text-transform: uppercase;\n            letter-spacing: 0.5px;\n        }\n\n        .status-ativo {\n            background: #d4edda;\n            color: #155724;\n        }\n\n        .status-vencido {\n            background: #f8d7da;\n            color: #721c24;\n        }\n\n        @media (max-width: 768px) {\n            body { padding: 10px; }\n            .content { padding: 25px; }\n            .header { padding: 20px 25px; }\n            .header-content { flex-direction: column; gap: 20px; text-align: center; }\n            .bank-info { text-align: center; }\n            .page-title { font-size: 1.5rem; }\n            .table th, .table td { padding: 12px 15px; font-size: 0.9rem; }\n            .info-grid { grid-template-columns: 1fr; }\n            .footer-links { flex-direction: column; gap: 10px; }\n        }\n\n        @media (max-width: 480px) {\n            .table-container { overflow-x: auto; }\n            .table { min-width: 500px; }\n        }\n\n        .text-center { text-align: center; }\n        .text-right { text-align: right; }\n        .font-bold { font-weight: 700; }\n        .text-success { color: #28a745; }\n        .text-danger { color: #dc3545; }\n        .text-warning { color: #fd7200; }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <header class=\"header\">\n            <div class=\"header-content\">\n                <div class=\"logo-section\">\n                    <div class=\"logo\">IT</div>\n                    <div>\n                        <h1 style=\"font-size: 1.5rem; margin: 0;\">Banco Itaú</h1>\n                        <p style=\"margin: 0; opacity: 0.9; font-size: 0.9rem;\">Seu banco digital</p>\n                    </div>\n                </div>\n                <div class=\"bank-info\">\n                    <strong>Banco Itaú Unibanco S.A.</strong>\n                    <div>📧 contato@itau.com.br</div>\n                    <div>📱 4004 4828</div>\n                </div>\n            </div>\n        </header>\n\n        <div class=\"content\">\n            <h2 class=\"page-title\">Fatura do Cartão</h2>\n\n            <div class=\"section\">\n                <div class=\"section-title\">Informações do Cliente</div>\n                <div class=\"info-grid\">\n                    <div class=\"field\">\n                        <div class=\"label\">Nome do Titular</div>\n                        <div class=\"value\">${nomeCompleto}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Nome do Cartão</div>\n                        <div class=\"value\">${nomeCartao}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Número do Cartão</div>\n                        <div class=\"value\">**** **** **** ${ultimosDigitos}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Vencimento</div>\n                        <div class=\"value text-danger font-bold\">${formatarData(vencimento)}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Status</div>\n                        <div class=\"value\">\n                            <span class=\"status-badge ${status && status.toLowerCase().includes('ativo') ? 'status-ativo' : 'status-vencido'}\">\n                                ${status}\n                            </span>\n                        </div>\n                    </div>\n                </div>\n            </div>\n\n            <div class=\"section\">\n                <div class=\"section-title\">Resumo Financeiro</div>\n                <div class=\"financial-summary\">\n                    <div class=\"summary-card total\">\n                        <div class=\"summary-label\">Total a Pagar</div>\n                        <div class=\"summary-value\">${formatarValor(valorTotal)}</div>\n                    </div>\n                    <div class=\"summary-card minimo\">\n                        <div class=\"summary-label\">Valor Mínimo</div>\n                        <div class=\"summary-value\">${formatarValor(valorMinimo)}</div>\n                    </div>\n                </div>\n            </div>\n\n            <div class=\"section\">\n                <div class=\"section-title\">Detalhamento da Fatura</div>\n                <div class=\"table-container\">\n                    <table class=\"table\">\n                        <thead>\n                            <tr>\n                                <th>Data</th>\n                                <th>Descrição</th>\n                                <th>Categoria</th>\n                                <th class=\"text-right\">Valor (R$)</th>\n                            </tr>\n                        </thead>\n                        <tbody>\n`;\n\n// Monta linhas da tabela com cálculo correto do total\nlet total = 0;\nfor (const linha of dados) {\n    html += `\n                            <tr>\n                                <td>${formatarData(linha.Data)}</td>\n                                <td>${linha.Descrição}</td>\n                                <td>${linha.Categoria}</td>\n                                <td class=\"text-right\">${formatarValor(linha[\"Valor (R$)\"])}</td>\n                            </tr>\n    `;\n    // Usa a função para extrair valor numérico corretamente\n    total += extrairValorNumerico(linha[\"Valor (R$)\"]);\n}\n\nhtml += `\n                            <tr class=\"total-row\">\n                                <td colspan=\"3\" class=\"text-right font-bold\">TOTAL GERAL</td>\n                                <td class=\"text-right font-bold\">${formatarValor(total)}</td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n            </div>\n        </div>\n\n        <footer class=\"footer\">\n            <p><strong>Banco Itaú Unibanco S.A.</strong> - CNPJ: 60.701.190/0001-04</p>\n            <p>Esta fatura é gerada eletronicamente e possui a mesma validade de um documento impresso.</p>\n            <p>Para dúvidas sobre sua fatura, entre em contato conosco através dos canais oficiais.</p>\n            \n            <div class=\"footer-links\">\n                <a href=\"#\" class=\"footer-link\">Central de Atendimento</a>\n                <a href=\"#\" class=\"footer-link\">Portal do Cliente</a>\n                <a href=\"#\" class=\"footer-link\">Políticas de Privacidade</a>\n                <a href=\"#\" class=\"footer-link\">Termos de Uso</a>\n            </div>\n        </footer>\n    </div>\n\n    <script>\n        document.addEventListener('DOMContentLoaded', function() {\n            function imprimirFatura() {\n                window.print();\n            }\n\n            const botaoImprimir = document.createElement('button');\n            botaoImprimir.textContent = '🖨️ Imprimir Fatura';\n            botaoImprimir.style.cssText = \\`\n                position: fixed;\n                bottom: 20px;\n                right: 20px;\n                padding: 15px 25px;\n                background: linear-gradient(135deg, #fd7200, #ff9500);\n                color: white;\n                border: none;\n                border-radius: 50px;\n                cursor: pointer;\n                font-weight: 600;\n                box-shadow: 0 4px 15px rgba(253, 114, 0, 0.3);\n                transition: transform 0.2s ease;\n                z-index: 1000;\n            \\`;\n            \n            botaoImprimir.addEventListener('click', imprimirFatura);\n            botaoImprimir.addEventListener('mouseenter', function() {\n                this.style.transform = 'translateY(-3px)';\n            });\n            botaoImprimir.addEventListener('mouseleave', function() {\n                this.style.transform = 'translateY(0)';\n            });\n            \n            document.body.appendChild(botaoImprimir);\n        });\n    </script>\n\n</body>\n</html>\n`;\n\n// Gera nome do arquivo seguro\nconst nomeArquivo = (nomeCompleto || 'cliente').toString().replace(/[^a-zA-Z0-9]/g, '_');\nconst dataArquivo = new Date().toISOString().split('T')[0];\n\n// Converte o HTML para binário Base64 (mantendo exatamente a mesma estrutura)\nconst buffer = Buffer.from(html, \"utf-8\");\nconst base64 = buffer.toString(\"base64\");\n\n// RETORNO MODIFICADO PARA INCLUIR O CHAT ID (copiado do primeiro código)\nreturn [\n    {\n        json: {\n            chatID: chatID || 'N/A',\n            nomeCompleto: nomeCompleto,\n            valorTotal: valorTotal,\n            valorMinimo: valorMinimo,\n            status: 'success',\n            message: 'Fatura gerada com sucesso'\n        },\n        binary: {\n            data: {\n                data: base64,\n                mimeType: 'text/html',\n                fileName: `fatura_itau_${nomeArquivo}_${dataArquivo}.html`\n            }\n        }\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        -48
+      ],
+      "id": "f4651595-0078-4920-870b-c88243fc3946",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 832921814,
+          "mode": "list",
+          "cachedResultName": "Detalhamento Fatura",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=832921814"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "CPF",
+              "lookupValue": "={{ $json.CPF }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        -48
+      ],
+      "id": "524a6319-362a-4a8b-ba96-ce0154c6f348",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        -48
+      ],
+      "id": "cef3290f-c76f-4389-ab52-1a09af63e73a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1222692598,
+          "mode": "list",
+          "cachedResultName": "Fatura - cartão",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1222692598"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "CPF",
+              "lookupValue": "={{ $json.CPF }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        -48
+      ],
+      "id": "b64ce5d7-d5c3-4110-95a9-7cacd8e65c6c",
+      "name": "Get row(s) in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.query }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "CPF",
+              "description": "Localizar o pcf"
+            },
+            {
+              "name": "Chat ID",
+              "description": "Localizar o chat id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        -48
+      ],
+      "id": "18b4e98a-7ca9-42d2-97aa-ccef37c896d7",
+      "name": "Information Extractor1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        128
+      ],
+      "id": "3f8db18a-c527-4d59-9de6-b1be3e6edd48",
+      "name": "Google Gemini Chat Model11",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1099327535,
+          "mode": "list",
+          "cachedResultName": "Info - clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1099327535"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "CPF",
+              "lookupValue": "={{ $json.output.CPF }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -48
+      ],
+      "id": "bd925c05-bc0a-4217-aa9b-fe45dde7c614",
+      "name": "Get row(s) in sheet4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $json.chatID }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        -48
+      ],
+      "id": "d16cbc4c-0c7b-4ad4-b42d-3bf2d388c8cd",
+      "name": "Send a document",
+      "webhookId": "e5ad9437-7fed-4716-a9d8-dae8bd09f113",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model11": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet4": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6cf5f4ef-485e-48a3-a9ab-55810e4ac982",
+  "meta": {
+    "instanceId": "c48e2c98b1577657f5682ba8f18e37b9e18872e6ce4f57951fd77f72b379825d"
+  },
+  "id": "MhOMubxtR06rRArE",
+  "tags": []
+}

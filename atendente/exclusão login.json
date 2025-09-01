@@ -1,0 +1,265 @@
+{
+  "name": "exclusão login",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -624,
+        96
+      ],
+      "id": "6ea7e7e3-d201-4456-8f08-fe158607855e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1797078107,
+          "mode": "list",
+          "cachedResultName": "Login_memoria",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1797078107"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -416,
+        96
+      ],
+      "id": "9a95cd25-5eb4-4b6f-bffa-bdff0c1e86e7",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bd819db7-9598-471a-ba1f-e43393e3a988",
+              "leftValue": "={{ $json.status_login }}",
+              "rightValue": "LOGADO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        96
+      ],
+      "id": "db5bb864-1654-4f52-8be8-21cab84c3267",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\n\nconst loginTime = new Date($json.timestamp);\nconst differenceMs = now - loginTime;\n\nif (differenceMs > 15 * 60 * 1000) {\n  return [ { json: $json } ]; // Passa para o próximo nó se expirado\n} else {\n  return []; // Ignora\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "47dca551-e4cc-4268-8d66-c1c853c18972",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1797078107,
+          "mode": "list",
+          "cachedResultName": "Login_memoria",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1797078107"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cpf": "={{ $json.cpf }}",
+            "status_login": "0",
+            "timestamp": "0",
+            "chatID": "0"
+          },
+          "matchingColumns": [
+            "cpf"
+          ],
+          "schema": [
+            {
+              "id": "cpf",
+              "displayName": "cpf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_login",
+              "displayName": "status_login",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chatID",
+              "displayName": "chatID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7cbc6101-69a6-498b-96b0-6da7fd22c4cb",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ],
+      "id": "2d734d53-74bc-4653-a731-273c80c79f56",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "42c1d9de-a5d1-41b6-8379-2c589741a62b",
+  "meta": {
+    "instanceId": "c48e2c98b1577657f5682ba8f18e37b9e18872e6ce4f57951fd77f72b379825d"
+  },
+  "id": "QT1pK4LfnTFDHYmB",
+  "tags": []
+}

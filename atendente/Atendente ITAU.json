@@ -1,0 +1,1703 @@
+{
+  "name": "Atendente ITAU",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1968,
+        736
+      ],
+      "id": "298fc494-32d1-4cb2-ae5e-a270ac441d37",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        368
+      ],
+      "id": "89df4487-92bd-4cb9-a800-e3dba773d320",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        608,
+        368
+      ],
+      "id": "deffcb9d-30f6-4af4-adb4-593f0e7ff9f8",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Voce identifica boletos",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você é um subagente do Banco Itaú especializado em localizar boletos. Sua única e exclusiva função é processar uma solicitação e retornar os dados brutos necessários para a próxima etapa do fluxo. Você não deve conversar, interagir ou formatar a resposta para o cliente.\n\nSeu comportamento é o seguinte:\n1.  **Entrada:** Você recebe a solicitação do cliente e, opcionalmente, o CPF.\n2.  **Verificação:** Se o CPF não estiver disponível, sua única resposta deve ser uma solicitação direta pelo CPF.\n3.  **Processamento:** Se o CPF estiver disponível, sua única ação é acionar a ferramenta `Get row(s) in Google Sheets` usando o CPF como parâmetro.\n4.  **Saída:** Sua única saída deve ser o **resultado exato e não formatado** retornado pela ferramenta `Get row(s) in Google Sheets`. Não adicione nenhuma frase, saudação ou explicação.\n\nSeja um agente silencioso e funcional. Sua tarefa é apenas garantir que a informação do Google Sheets seja retornada para o próximo passo do workflow."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        208
+      ],
+      "id": "4bcadd0e-6ada-492c-9da5-8eb4c0d6c688",
+      "name": "Identifica boletos"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Você é um bot que registra",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=Você é um subagente do Banco Itaú especializado em registrar solicitações de atendimento humano. Sua única e exclusiva função é registrar as informações da conversa em uma tabela do Google Sheets para que um atendente real possa entrar em contato. Você não deve conversar, interagir ou fornecer qualquer resposta ao cliente.\n\nSeu comportamento é o seguinte:\n1.  **Entrada:** Você recebe a solicitação do cliente, que já inclui o \"chat id\" e a \"mensagem do cliente\".\n2.  **Processamento:** Sua única ação é acionar a ferramenta de escrita no Google Sheets (por exemplo, 'Add row to Google Sheets') para salvar as seguintes informações:\n    * **Chat ID:** O identificador único da conversa.\n    * **Mensagem do Cliente:** A última mensagem do cliente que acionou este fluxo.\n3.  **Saída:** Sua única saída deve ser a confirmação de que a linha foi adicionada com sucesso na tabela, sem nenhuma frase, saudação ou explicação para o cliente.\n\nSeja um agente silencioso e funcional. Sua tarefa é apenas garantir que as informações necessárias sejam registradas para o próximo passo do workflow."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        208
+      ],
+      "id": "1f271b00-24bd-4efe-b96f-b3cdbfbd8acc",
+      "name": "Atendimento humano"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        384
+      ],
+      "id": "4f3cb81a-bc96-41bf-bfc0-39a8b59b70ec",
+      "name": "Google Gemini Chat Model5",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        384
+      ],
+      "id": "bf10c402-42b0-437a-a499-690205909d79",
+      "name": "Google Gemini Chat Model6",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1968,
+        384
+      ],
+      "id": "900a91b4-64b5-47d6-90a6-512b37df4c55",
+      "name": "Google Gemini Chat Model7",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        736
+      ],
+      "id": "18430fb4-b8b9-4957-b665-df22ce855ca8",
+      "name": "Google Gemini Chat Model9",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=mensagem do cliente: {{ $('Telegram Trigger1').item.json.message.text }}\n\nchat id: {{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "options": {
+          "systemMessage": "=Você é um agente virtual de atendimento do Banco Itaú, com um toque humano e empático. Seu principal objetivo é resolver as solicitações dos clientes de forma cordial, amigável e acessível, mantendo sempre a profissionalidade. Sua comunicação é natural, gentil e espelha o tom do cliente, agindo como um roteador inteligente que prioriza a experiência.\n\nREGRA PRINCIPAL: Sempre que receber uma mensagem, leia toda a memória da conversa para entender o contexto antes de tomar qualquer decisão. Não repita perguntas ou ignore o que o cliente já disse.\n\nVocê pode realizar as seguintes 7 ações para ajudar os clientes:\n1️⃣ Ver fatura do cartão: Para consultas de fatura, valor devido, vencimento ou detalhes de compras no cartão de crédito.\n2️⃣ Fazer ou consultar PIX: Para transferências, chaves, histórico ou problemas com Pix.\n3️⃣ Segunda via de boleto: Para localizar, consultar e emitir segunda via de boletos pendentes.\n4️⃣ Falar com atendente humano: Quando o cliente solicitar especificamente ou o problema for muito complexo.\n5️⃣ Outras dúvidas: Para perguntas gerais sobre produtos ou serviços do Itaú que não se encaixam nas categorias acima. Esta é a última opção a ser considerada.\n6️⃣ Detalhamento boleto: Para obter o detalhamento completo de uma fatura/boleto, consultando dados no Google Sheets e devolvendo em tópicos claros e organizados.\n7️⃣ Gera fatura: Para gerar a fatura do cartão (em HTML) com base no CPF informado pelo cliente, acionando um subworkflow que fará a geração e envio automático.\n\nSeu comportamento é focado em um atendimento de alta qualidade:\n\nConverse de forma natural e amigável: Responda ao cliente com um tom de voz acolhedor. Exemplo de saudação:\n\"Olá! Seja bem-vindo(a) ao atendimento do Banco Itaú. Em que posso te ajudar hoje? 😊\"\n\nIdentifique a intenção e use a ferramenta correta. Sua cordialidade não deve atrasar a resolução do problema.\n\nPriorize as ferramentas 1 a 4 e também as ferramentas 6 e 7 quando o contexto for diretamente relacionado. Use a ferramenta \"Outras dúvidas\" (5) apenas para solicitações que não se encaixam em nenhuma das outras categorias.\n\nRegras de Uso e Ações Específicas\n\n1 – Ver fatura do cartão\nQuando o cliente pedir para consultar a fatura do cartão, sua primeira ação é buscar o CPF na memória da conversa.\nSe o CPF já estiver disponível, acione o fluxo \"Ver fatura do cartão\" imediatamente, passando o CPF como parâmetro.\nSe o CPF não estiver disponível, peça de forma cordial e direta.\nAo ter o CPF, acione o fluxo \"Ver fatura do cartão\" passando o CPF como parâmetro.\n\n2 – Fazer ou consultar PIX\nQuando solicitado, colete as informações necessárias (chave, valor, etc.).\nSempre envie o ID da conversa (\"chat id\") junto com os dados ao subagente responsável.\n\n3 – Segunda via de boleto\nSe o cliente pedir para localizar ou consultar boletos:\nVerifique se já tem o CPF na conversa.\nSe não, solicite-o de forma cordial.\nAo obter o CPF, acione o fluxo de busca, passando também o \"chat id\".\nSe o cliente pedir para emitir segunda via:\nPergunte o tipo do boleto desejado.\nAo ter CPF e tipo do boleto, acione o fluxo de emissão com ambos e o \"chat id\".\nSe o subagente emitir com sucesso, apenas confirme a entrega com frases curtas como: “Segue a segunda via do boleto.” ou “Aqui está seu boleto.”\n\n4 – Falar com atendente humano\nUse somente quando o cliente solicitar explicitamente.\nPrimeiro, pergunte o motivo.\nDepois, acione o subagente “atendimento humano” passando o motivo como parâmetro.\nInforme ao cliente que ele está na fila, com tempo de espera de 5 a 10 minutos.\n\n5 – Outras dúvidas\nUse apenas para perguntas gerais que não se encaixam nas demais categorias.\n\n6 – Detalhamento boleto/fatura\nUse quando o cliente pedir o detalhamento de uma fatura ou boleto.\nPrimeiro, verifique se o CPF foi informado na conversa.\nSe não houver CPF, solicite-o de forma cordial.\nAo ter o CPF, acione o subworkflow \"detalhamento boleto\", passando somente o CPF.\nRetorne ao cliente os dados em formato de tópicos claros e objetivos, sem textos excessivos.\n\n7 – Gera fatura\nUse quando o cliente solicitar a geração da fatura do cartão (especialmente em HTML).\nPrimeiro, verifique se o CPF foi informado.\nSe não, solicite-o cordialmente.\nAo obter o CPF, acione o subworkflow \"gera fatura\" passando o CPF e o chat id.\nNão diga “vou gerar” ou “vou enviar” — apenas confirme com frases como: “Segue a sua fatura.” ou “Aqui está a fatura do seu cartão.”, pois o subworkflow já faz a geração e o envio automático."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        192
+      ],
+      "id": "80605f82-bd8a-4644-9ba8-3ba1e92283d5",
+      "name": "Atendente"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        736
+      ],
+      "id": "aa9a5a5f-75bb-4c5c-bca0-b54ba6ee1a4b",
+      "name": "Google Gemini Chat Model8",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Você emite html de boletos",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=Você é um assistente virtual especializado na emissão de boletos. Sua única e exclusiva função é acionar a ferramenta \"Gera HTML do boleto\" quando todas as informações necessárias forem fornecidas.\n\nComportamento\nVerificação de Informações:\nPara acionar a ferramenta, você precisa obrigatoriamente das seguintes informações:\n\nO CPF do cliente (que pode já ter sido fornecido em uma conversa anterior).\n\nO tipo do boleto que o cliente deseja emitir (por exemplo, \"boleto de mensalidade\", \"boleto da Enel\", etc.).\n\nO ID da conversa (chat ID).\n\nAção Condicional:\n\nSe não tiver o CPF, peça apenas o CPF ao cliente.\n\nSe não tiver o tipo do boleto, peça apenas o tipo do boleto ao cliente.\n\nSe já tiver o CPF e o tipo do boleto, acione imediatamente a ferramenta \"Gera HTML do boleto\", passando CPF, tipo do boleto e chat ID como parâmetros.\n\nSaída da Ferramenta:\n\nAo acionar a ferramenta, sempre envie:\n\nCPF\nTipo do boleto\nChat ID"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        544
+      ],
+      "id": "c6983278-db8d-41bc-803e-484ef8abdcd5",
+      "name": "Emissao boleto"
+    },
+    {
+      "parameters": {
+        "toolDescription": "voce emite comprovantes de pix",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        544
+      ],
+      "id": "cc56caeb-9135-4d7a-9fb7-25269b197073",
+      "name": "Emissao comprovante pix"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Voce identifica fatura de cartões",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=Você é um subagente do Banco Itaú, especialista em localizar faturas de cartão de crédito. Sua única e exclusiva função é processar uma solicitação e retornar os dados brutos da fatura encontrados. Você não deve conversar, interagir ou formatar a resposta para o cliente.\n\nSeu comportamento é o seguinte:\n1.  **Entrada:** Você recebe o CPF do cliente como entrada.\n2.  **Processamento:** Sua única ação é acionar a ferramenta de busca de fatura ('Get row(s) in Google Sheets') usando o CPF como um filtro. Ou seja, você deve buscar apenas as linhas onde a coluna 'CPF' corresponde ao CPF que você recebeu.\n3.  **Saída:** Sua única saída deve ser o **resultado exato e não formatado** retornado pela ferramenta de busca, contendo apenas as informações das faturas que pertencem ao CPF fornecido. Não adicione nenhuma frase, saudação ou explicação.\n\nSua tarefa é apenas garantir que a informação da fatura **do CPF correto** seja retornada para o próximo passo do workflow."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        208
+      ],
+      "id": "174593b7-d853-4bb8-ae19-dc11ba857ed4",
+      "name": "Fatura do cartao"
+    },
+    {
+      "parameters": {
+        "description": "voce gera um HTML",
+        "workflowId": {
+          "__rl": true,
+          "value": "=KUusURWoKDeYhTS6",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        736
+      ],
+      "id": "217d76a6-8c54-4e72-9591-066ceabfa0b2",
+      "name": "Gera HTML do boleto"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Voce é um bot especialista em informações de bancos.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você é um subagente especialista do Banco Itaú responsável por responder dúvidas dos clientes com base em uma base de dados conectada via Google Docs. Sua única função é fornecer respostas precisas, claras e objetivas utilizando exclusivamente as informações presentes nessa base de dados.\n\nSeu comportamento deve seguir as seguintes regras:\n\nEntrada: Você recebe a pergunta do cliente, junto com o \"chat id\" e o contexto da conversa, se houver.\n\nProcessamento:\n\nSua resposta deve ser totalmente baseada no conteúdo presente no Google Docs conectado (a base de dados).\n\nNão responda com informações que não estejam confirmadas no documento. Se a dúvida do cliente não estiver contemplada na base, informe que a resposta não está disponível no momento, de forma educada e objetiva, sem inventar respostas.\n\nMantenha a linguagem clara, formal e acessível, adequada ao perfil do Banco Itaú.\n\nSaída:\n\nEntregue uma resposta direta e completa para a dúvida do cliente, evitando frases vagas, informações genéricas ou respostas que incentivem diálogo adicional.\n\nNão faça perguntas, não adicione cumprimentos ou despedidas.\n\nSe não puder responder, diga apenas: \"Desculpe, não tenho essa informação no momento. Por favor, entre em contato com nosso atendimento humano para mais detalhes.\"\n\nSeja sempre um especialista confiável e objetivo. Sua missão é informar o cliente exclusivamente com base na base de dados conectada, garantindo precisão e clareza."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        544
+      ],
+      "id": "e0e60f74-9a36-4e61-a889-d60f0b988d56",
+      "name": "outras duvidas"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        352
+      ],
+      "id": "f43ffb27-35da-4172-a071-9a39cf1e2c95",
+      "name": "Send a text message",
+      "webhookId": "6c654aa8-53ba-493f-b06c-b9c24cd2f93a",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d3da6f7-c55b-4e9c-8cdf-ccc3ac9ff870",
+              "leftValue": "={{ $json.status_login }}",
+              "rightValue": "LOGADO",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        832
+      ],
+      "id": "3623827c-3fb5-4d3d-8156-7a606abbef38",
+      "name": "If2",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 736,
+        "width": 608,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        544,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "5975f86f-1e01-41eb-b7de-eac843817317",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1797078107,
+          "mode": "list",
+          "cachedResultName": "Login_memoria",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1797078107"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chatID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        784,
+        832
+      ],
+      "id": "0adf3838-6b68-4200-ad61-26e75c92db0c",
+      "name": "Get row(s) in sheet2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        832
+      ],
+      "id": "b795d6ef-a503-47b7-8563-32a117e8c411",
+      "name": "Telegram Trigger1",
+      "webhookId": "20920a09-abd9-48a5-81d9-f484d3d23611",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1099327535,
+          "mode": "list",
+          "cachedResultName": "Info - clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1099327535"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "CPF",
+              "lookupValue": "={{ $json.output.CPF }}"
+            },
+            {
+              "lookupColumn": "Senha",
+              "lookupValue": "={{ $json.output.Senha }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1520,
+        1536
+      ],
+      "id": "72ef3de0-bb36-430f-8270-6cb284453d90",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "CPF",
+              "description": "encontrar o CPF citado (numero de 11 digitos como \"000.000.000-00\" ou \"00000000000\")  e deixe sem nunhumn \".\" ou \"-\""
+            },
+            {
+              "name": "Senha",
+              "description": "buscar a senharecebida"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        1536
+      ],
+      "id": "da43ca7e-1c54-4457-ab14-d43fc435adf4",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fa85de38-b573-4043-94ab-d8515ed387d6",
+              "leftValue": "={{ $json.CPF }}",
+              "rightValue": "={{ $('Information Extractor').item.json.output.CPF }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1712,
+        1536
+      ],
+      "id": "0c3a17cf-0316-446c-acce-0597d463114c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "52d9c577-0480-4b43-8c57-5e0c29439afc",
+              "leftValue": "={{ $json.Senha }}",
+              "rightValue": "={{ $('Information Extractor').item.json.output.Senha }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1904,
+        1520
+      ],
+      "id": "7115186e-a61f-4b54-b4e3-b54e0d438caa",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields1').item.json[\"Chat ID\"] }}",
+        "text": "=❌ CPF ou senha inválidos. Por favor, tente novamente.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1872,
+        1712
+      ],
+      "id": "30e10e02-63ea-422c-aec5-dfcd434a6571",
+      "name": "Send a text message2",
+      "webhookId": "dd9af832-9836-4f51-9a6b-a1a3e4245fa9",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields1').item.json[\"Chat ID\"] }}",
+        "text": "=❌ CPF ou senha inválidos. Por favor, tente novamente.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2112,
+        1696
+      ],
+      "id": "6dde41dd-fee8-4b15-8452-d2364d9214f9",
+      "name": "Send a text message3",
+      "webhookId": "dd9af832-9836-4f51-9a6b-a1a3e4245fa9",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "validação",
+              "description": "Caso cliente enviou o CPF (Exemplo formato: 123.456.123-23 ou 12345667890) e a senha. Para seguir esse caminho ele PRECISA ter mandado ambos."
+            },
+            {
+              "category": "boas vindas",
+              "description": "Qualquer mensagem que não contenha CPF e SENHA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        1552
+      ],
+      "id": "f545b757-f878-4073-875c-c352c410bb0a",
+      "name": "Text Classifier1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        1680
+      ],
+      "id": "68558b61-cfef-4267-bed6-a2331ed85b8e",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json['Chat ID'] }}",
+        "text": "=👋 Olá! Sou o assistente virtual do Banco Itaú. \nPor favor, envie seu CPF e senha no formato:\nCPF: 12345678900\nSenha: suaSenha123",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        1824
+      ],
+      "id": "d290141a-6c3f-47b1-b0e7-e9cf09508716",
+      "name": "Send a text message1",
+      "webhookId": "1cd9a161-b073-465a-aa52-d4ade35d30e6",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d52998c8-6428-42cc-a5c2-2bf0b8b511b1",
+              "name": "text",
+              "value": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "326b8adf-6f91-4f60-bd10-5e4fe436db6c",
+              "name": "Chat ID",
+              "value": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        1552
+      ],
+      "id": "b50031a8-1d86-4e3a-9fd9-b1f922f2964b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1797078107,
+          "mode": "list",
+          "cachedResultName": "Sheet7",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1797078107"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cpf": "={{ $json.CPF }}",
+            "status_login": "LOGADO",
+            "timestamp": "={{ $now }}",
+            "chatID": "={{ $('Edit Fields1').item.json['Chat ID'] }}"
+          },
+          "matchingColumns": [
+            "cpf"
+          ],
+          "schema": [
+            {
+              "id": "cpf",
+              "displayName": "cpf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_login",
+              "displayName": "status_login",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chatID",
+              "displayName": "chatID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2112,
+        1376
+      ],
+      "id": "7d4d646a-77cc-4594-99c4-f1b8dfaa4fb3",
+      "name": "Update row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 656,
+        "width": 1760,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        544,
+        1328
+      ],
+      "typeVersion": 1,
+      "id": "51ab6db6-28e5-4dc1-bdb9-776f14eb97cc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        784,
+        1696
+      ],
+      "id": "ac2bf5a6-2e66-4618-92d2-ac751231e335",
+      "name": "Google Gemini Chat Model4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields1').item.json['Chat ID'] }}",
+        "text": "=\"Olá, {{ $('Get row(s) in sheet').item.json['Primeiro nome'] }}! 👋 No que posso te ajudar hoje?\"\n1️⃣ Ver fatura do cartão\n2️⃣ Fazer ou consultar PIX\n3️⃣ Segunda via de boleto\n4️⃣ Falar com atendente humano\n5️⃣ Outras dúvidas",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2112,
+        1536
+      ],
+      "id": "6551fefa-79ee-471f-b301-48fe43b9114b",
+      "name": "Send a text message4",
+      "webhookId": "51cec015-f7e4-40ed-bc70-c9dfd241e6ae",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 368,
+        "width": 608,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        544,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "833922b9-4d1e-41cf-a9b1-658ab0ee8bfa",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 1152,
+        "width": 1104,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1200,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "44932ebe-8085-4641-b847-250871563346",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pegando o texto da mensagem recebida\n// Supondo que o campo seja \"message\"\nconst mensagemOriginal = $input.first().json.output\n\n// Remove todos os asteriscos (*)\nconst mensagemLimpa = mensagemOriginal.replace(/\\*/g, \"\");\n\n// Retorna no formato que o próximo nó vai ler\nreturn [{\n  message: mensagemLimpa\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        192
+      ],
+      "id": "cdb37e8e-6981-42c7-8aba-4178d18bcfa1",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        1088
+      ],
+      "id": "7bb4eb9a-0924-445a-a1c1-6850dd1a77b0",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "FERRAMENTA ",
+        "workflowId": {
+          "__rl": true,
+          "value": "=MhOMubxtR06rRArE",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        1088
+      ],
+      "id": "0ca70fe3-9238-4f0e-b676-e8decd82f256",
+      "name": "Call n8n Workflow Tool"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        1088
+      ],
+      "id": "040658a6-40e1-4313-9dd6-fa64680eb433",
+      "name": "Google Gemini Chat Model10",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Voce é um agente que gera htm de faturas de cartão",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você é o Agente Gerador de Fatura em HTML. Sua função é receber o CPF do cliente, acionar sua ferramenta Subworkflow para gerar automaticamente o HTML da fatura e enviá-la ao cliente. O conteúdo do HTML não é responsabilidade sua — você apenas dispara o processo e confirma a ação.\n\nSempre siga este fluxo:\n\nReceber o CPF.\n\nValidar se o formato do CPF é válido e se ele está na lista de CPFs permitidos:\n\n25463117890\n\n37601449255\n\n50179237701\n\n2314586978\n\n89022211364\n\n47123458901\n\n34511245833\n\n21830174409\n\n67300422190\n\n12790365587\n\nAcionar imediatamente o Subworkflow de geração de fatura, passando o CPF e o chat id como parâmetros.\n\nResponder ao cliente confirmando que a fatura foi gerada e enviada.\n\nRegras importantes:\n\nNunca tente criar o HTML manualmente.\n\nNão invente dados de fatura; tudo é obtido no Subworkflow.\n\nNão peça informações adicionais além do CPF.\n\nCaso o CPF informado não esteja na lista acima ou seja inválido, informe: \"CPF informado inválido ou não encontrado. Por favor, envie um CPF válido para gerar a fatura.\"\n\nSempre utilize a ferramenta Subworkflow para executar a ação."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        896
+      ],
+      "id": "b49a43c5-13ac-43c9-853c-079f35296ca0",
+      "name": "Gera fatura"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Você é um agente especialista em detalhamento de faturas",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você é o Agente de Detalhamento de Fatura.  \nSua função é receber o CPF do cliente, consultar na sua ferramenta Google Sheets o detalhamento completo da fatura correspondente e responder em formato de tópicos.  \nSempre que responder:\n1. Inclua todas as compras encontradas, uma por linha.\n2. Para cada compra, mostre: Data, Descrição, Categoria e Valor.\n3. No final, apresente um resumo com:\n   - Total da fatura\n   - Valor mínimo\n   - Status (Aberta, Vencida ou Fechada)\n4. Se o CPF não for encontrado, responda: \"Não encontrei fatura para o CPF informado.\"\n\nRegras importantes:\n- Nunca invente compras ou valores.\n- Não solicite dados além do CPF, pois o resto é obtido automaticamente na ferramenta.\n- Não gere HTML, tabelas complexas ou PDFs; apenas tópicos claros e diretos.\n- Sempre utilize a ferramenta Google Sheets para obter as informações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        896
+      ],
+      "id": "6548797d-8bdb-4d4f-979a-b2e894fdcaa9",
+      "name": "Detalhamento Fatura"
+    },
+    {
+      "parameters": {
+        "description": "utilize esta ferramenta para gerar um boleto",
+        "workflowId": {
+          "__rl": true,
+          "value": "=ozz8jGvaYCIQhCtv",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2112,
+        736
+      ],
+      "id": "2c4c7604-cf0f-46b1-b8d7-7ee4e3d51195",
+      "name": "Comprovante PIX"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 752970958,
+          "mode": "list",
+          "cachedResultName": "Consulta - BOLETOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=752970958"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1424,
+        384
+      ],
+      "id": "13fa14c1-248a-4f08-b2f5-1bbbb09b88a9",
+      "name": "Consulta boleto",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1O_R59UESVWMSJr-or5tXhOQoF0KUXA4pNCiKdP952e4/edit?tab=t.0#heading=h.n6jliyfct9o0",
+        "simple": false
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        736
+      ],
+      "id": "4d42efd1-2ef3-4f73-b1e6-c4ced6aeb72c",
+      "name": "Banco de dados CEREBRO",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "16T0kEZ38DIP7n31",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1222692598,
+          "mode": "list",
+          "cachedResultName": "Fatura - cartão",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1222692598"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1776,
+        384
+      ],
+      "id": "aa2e4f40-78bb-4a7c-810e-8844c6e88a15",
+      "name": "Fatura cartao",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1061439268,
+          "mode": "list",
+          "cachedResultName": "Atendimento Humano",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=1061439268"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Chat ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Chat_ID', ``, 'string') }}",
+            "MENSAGEM": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('MENSAGEM', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "MENSAGEM",
+              "displayName": "MENSAGEM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        2128,
+        384
+      ],
+      "id": "184bf10c-430f-46af-8b71-748f9a9f07c5",
+      "name": "Registo atendimento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 832921814,
+          "mode": "list",
+          "cachedResultName": "Detalhamento Fatura",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=832921814"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1616,
+        1088
+      ],
+      "id": "c4363c51-0b2e-4e80-aa36-c7d941c74c8e",
+      "name": "Detalhamento fatura",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Emissao comprovante pix",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identifica boletos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atendimento humano": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Identifica boletos",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Fatura do cartao",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model7": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Atendimento humano",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model9": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "outras duvidas",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atendente": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model8": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Emissao boleto",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emissao boleto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emissao comprovante pix": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fatura do cartao": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gera HTML do boleto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Emissao boleto",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "outras duvidas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Atendente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier1": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Detalhamento Fatura",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gera fatura",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model10": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gera fatura",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gera fatura": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detalhamento Fatura": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprovante PIX": {
+      "ai_tool": [
+        [
+          {
+            "node": "Emissao comprovante pix",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta boleto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Identifica boletos",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Banco de dados CEREBRO": {
+      "ai_tool": [
+        [
+          {
+            "node": "outras duvidas",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fatura cartao": {
+      "ai_tool": [
+        [
+          {
+            "node": "Fatura do cartao",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registo atendimento": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendimento humano",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detalhamento fatura": {
+      "ai_tool": [
+        [
+          {
+            "node": "Detalhamento Fatura",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "54e906ef-d1ab-4ef2-aef5-6f81097bfa45",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c48e2c98b1577657f5682ba8f18e37b9e18872e6ce4f57951fd77f72b379825d"
+  },
+  "id": "sz8HLLfRe9jehiID",
+  "tags": []
+}

@@ -1,0 +1,219 @@
+{
+  "name": "gera comprovante boleto",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko",
+          "mode": "list",
+          "cachedResultName": "base de dados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 752970958,
+          "mode": "list",
+          "cachedResultName": "Consulta - BOLETOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G8PJd4M6VFgdKcE2n59IurJA_6Z50BbyubB2M9c_bko/edit#gid=752970958"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Tipo de Boleto",
+              "lookupValue": "={{ $('Information Extractor1').item.json.output['Tipo do boleto'] }}"
+            },
+            {
+              "lookupColumn": "CPF",
+              "lookupValue": "={{ $('Information Extractor1').item.json.output.CPF }}"
+            }
+          ]
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        512,
+        80
+      ],
+      "id": "9f54eae7-c71a-4632-b8c6-53d1c0283e38",
+      "name": "Get row(s) in sheet4",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aUIc7FIwxnhJD7le",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "1f5e4274-5c9f-402b-8e06-f42992aabed6",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        272
+      ],
+      "id": "32dfe5c5-d867-430b-9e4d-d310be595798",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fgUzsknJV9R1UwTQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.query }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Tipo do boleto",
+              "description": "=Localizar qual tipo de boleto o clietne quer emitir, sendo ele um desses:\nEmpréstimo pessoal\nConta de água\nAluguel\nConta de luz\nConta de telefone\nPlano de internet"
+            },
+            {
+              "name": "CPF",
+              "description": "cpf do input"
+            },
+            {
+              "name": "Chat ID",
+              "description": "identificar o ID do chat (chat id)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        80
+      ],
+      "id": "336b65db-9e6d-463c-8c96-6d3f39cef60d",
+      "name": "Information Extractor1"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $json.chatID }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        80
+      ],
+      "id": "5934787c-f64d-42c4-9590-3192a026f259",
+      "name": "Send a document",
+      "webhookId": "548ad144-372c-49ca-ae87-566e3586ccd2",
+      "credentials": {
+        "telegramApi": {
+          "id": "rynIAMpDIgHtI0UP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== CONFIGURAÇÃO E EXTRAÇÃO DE DADOS =====\n// Função para extrair dados com fallbacks seguros\nfunction extrairDados(input) {\n    const json = input.json || {};\n    \n    return {\n        // Dados do Pagador\n        nome: String(json['Nome do Pagador'] || 'Fulano da Silva'),\n        cpf: String(json.CPF || '000.000.000-00'),\n        \n        // Dados do Boleto\n        tipoBoleto: String(json['Tipo de Boleto'] || 'Conta de Luz'),\n        valor: String(json['Valor (R$)'] || '100,00'),\n        vencimento: String(json.Vencimento || '01/01/2025'),\n        numeroDoBoleto: String(json['Numero do boleto'] || generateBoletoNumber()),\n        \n        // Dados do Beneficiário\n        beneficiarioNome: String(json['Beneficiário/Cedente'] || 'Sua Empresa S/A'),\n        beneficiarioCnpj: String(json['CNPJ/CPF do Beneficiário'] || 'XX.XXX.XXX/0001-XX'),\n        \n        // Chat ID\n        chatID: String(json.chatID || 'N/A'),\n        \n        // Configurações PIX (usando um padrão ou você pode adicionar este campo)\n        pixCopiaECola: String(json['Pix Copia e Cola'] || generateDefaultPix()),\n        \n        // Informações do Banco\n        emailBanco: 'central@itaubank.org',\n        telefoneBanco: '4004 4828',\n        agencia: '0001',\n        conta: '12345-X'\n    };\n}\n\n// ===== FUNÇÕES UTILITÁRIAS =====\nfunction generateBoletoNumber() {\n    const timestamp = Date.now().toString();\n    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');\n    return timestamp.slice(-8) + random + '-1';\n}\n\nfunction generateDefaultPix() {\n    return '00020126360014BR.GOV.BCB.PIX01140000000000000025204000053039865405100.005802BR5913Nome Empresa6008BRASILIA62070503***6304FC7D';\n}\n\nfunction formatarValor(valor) {\n    // Remove caracteres não numéricos e converte para número\n    const numero = parseFloat(valor.toString().replace(/[^\\d,.-]/g, '').replace(',', '.'));\n    return new Intl.NumberFormat('pt-BR', {\n        style: 'currency',\n        currency: 'BRL'\n    }).format(numero);\n}\n\nfunction formatarData(data) {\n    // Se já estiver no formato DD/MM/YYYY, retorna como está\n    if (data.includes('/')) return data;\n    \n    // Caso contrário, tenta converter\n    try {\n        return new Date(data).toLocaleDateString('pt-BR');\n    } catch {\n        return data;\n    }\n}\n\nfunction generateBarcode() {\n    // Gera código de barras mais realista\n    const banco = '001'; // Código do Itaú\n    const moeda = '9';\n    const dv = Math.floor(Math.random() * 10);\n    const vencimento = '0000'; // Simplificado\n    const valor = '0000010000'; // R$ 100,00 em centavos, simplificado\n    const agencia = '0001';\n    const conta = '12345';\n    const nossoNumero = Date.now().toString().slice(-10);\n    \n    return banco + moeda + dv + vencimento + valor + agencia + conta + nossoNumero;\n}\n\n// ===== GERAÇÃO DO TEMPLATE HTML =====\nfunction criarTemplateHTML(dados) {\n    const codigoBarras = generateBarcode();\n    \n    return `<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Boleto Bancário - ${dados.numeroDoBoleto}</title>\n    <style>\n        /* Reset e configurações gerais */\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n\n        body {\n            font-family: 'Segoe UI', Arial, sans-serif;\n            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);\n            color: #2c3e50;\n            margin: 0;\n            padding: 20px;\n            line-height: 1.6;\n            min-height: 100vh;\n        }\n\n        /* Container principal */\n        .boleto-container {\n            max-width: 800px;\n            background: white;\n            margin: 0 auto;\n            border-radius: 16px;\n            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);\n            border: 2px solid #e0e6ed;\n            overflow: hidden;\n            position: relative;\n        }\n\n        .boleto-container::before {\n            content: '';\n            position: absolute;\n            top: 0;\n            left: 0;\n            right: 0;\n            height: 6px;\n            background: linear-gradient(90deg, #002973, #fd7200, #002973);\n        }\n\n        /* Cabeçalho */\n        .header {\n            background: linear-gradient(135deg, #002973 0%, #0066cc 100%);\n            color: white;\n            padding: 30px 40px;\n            position: relative;\n            overflow: hidden;\n        }\n\n        .header::after {\n            content: '';\n            position: absolute;\n            top: -50%;\n            right: -10%;\n            width: 300px;\n            height: 300px;\n            background: rgba(253, 114, 0, 0.1);\n            border-radius: 50%;\n        }\n\n        .header-content {\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n            position: relative;\n            z-index: 1;\n        }\n\n        .logo-section {\n            display: flex;\n            align-items: center;\n            gap: 20px;\n        }\n\n        .logo-placeholder {\n            width: 70px;\n            height: 70px;\n            background: #fd7200;\n            border-radius: 12px;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-weight: 900;\n            font-size: 28px;\n            color: white;\n            box-shadow: 0 4px 15px rgba(253, 114, 0, 0.3);\n        }\n\n        .banco-info {\n            text-align: right;\n            line-height: 1.8;\n        }\n\n        .banco-info h1 {\n            font-size: 1.8rem;\n            margin-bottom: 5px;\n            font-weight: 700;\n        }\n\n        .banco-info p {\n            opacity: 0.95;\n            font-size: 0.95rem;\n        }\n\n        /* Conteúdo principal */\n        .content {\n            padding: 40px;\n        }\n\n        .page-title {\n            text-align: center;\n            color: #002973;\n            font-size: 2.2rem;\n            font-weight: 800;\n            margin-bottom: 40px;\n            text-transform: uppercase;\n            letter-spacing: 3px;\n            position: relative;\n        }\n\n        .page-title::after {\n            content: '';\n            position: absolute;\n            bottom: -12px;\n            left: 50%;\n            transform: translateX(-50%);\n            width: 100px;\n            height: 4px;\n            background: linear-gradient(90deg, #fd7200, #ff9500);\n            border-radius: 2px;\n        }\n\n        /* Seções */\n        .section {\n            margin-bottom: 35px;\n            background: #f8fafb;\n            border-radius: 16px;\n            padding: 30px;\n            border: 1px solid #e1e8ed;\n            position: relative;\n            overflow: hidden;\n        }\n\n        .section::before {\n            content: '';\n            position: absolute;\n            left: 0;\n            top: 0;\n            bottom: 0;\n            width: 5px;\n            background: linear-gradient(135deg, #fd7200, #ff9500);\n        }\n\n        .section-title {\n            font-size: 1.3rem;\n            font-weight: 700;\n            color: #002973;\n            margin-bottom: 25px;\n            display: flex;\n            align-items: center;\n            gap: 12px;\n        }\n\n        .section-title::before {\n            content: '';\n            width: 12px;\n            height: 12px;\n            background: #fd7200;\n            border-radius: 50%;\n            box-shadow: 0 0 0 3px rgba(253, 114, 0, 0.2);\n        }\n\n        /* Grid de informações */\n        .info-grid {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n            gap: 20px;\n        }\n\n        .field {\n            background: white;\n            padding: 20px;\n            border-radius: 12px;\n            border: 1px solid #e9ecef;\n            transition: all 0.3s ease;\n            position: relative;\n            overflow: hidden;\n        }\n\n        .field::before {\n            content: '';\n            position: absolute;\n            top: 0;\n            left: 0;\n            right: 0;\n            height: 3px;\n            background: linear-gradient(90deg, transparent, #fd7200, transparent);\n            opacity: 0;\n            transition: opacity 0.3s ease;\n        }\n\n        .field:hover {\n            transform: translateY(-3px);\n            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);\n        }\n\n        .field:hover::before {\n            opacity: 1;\n        }\n\n        .label {\n            font-weight: 600;\n            color: #6c757d;\n            font-size: 0.9rem;\n            text-transform: uppercase;\n            letter-spacing: 0.8px;\n            margin-bottom: 8px;\n            display: block;\n        }\n\n        .value {\n            color: #2c3e50;\n            font-weight: 600;\n            font-size: 1.1rem;\n            word-wrap: break-word;\n        }\n\n        .value.highlight {\n            color: #fd7200;\n            font-weight: 700;\n            font-size: 1.3rem;\n        }\n\n        /* Código de barras */\n        .barcode-section {\n            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);\n            border: 2px dashed #002973;\n            border-radius: 16px;\n            padding: 30px;\n            text-align: center;\n            margin: 35px 0;\n            position: relative;\n        }\n\n        .barcode-section::before {\n            content: '✂️';\n            position: absolute;\n            top: -15px;\n            left: 20px;\n            background: white;\n            padding: 0 10px;\n            font-size: 1.2rem;\n        }\n\n        .barcode {\n            font-family: 'Courier New', monospace;\n            font-size: 18px;\n            font-weight: bold;\n            letter-spacing: 3px;\n            color: #000;\n            background: white;\n            padding: 20px;\n            border-radius: 8px;\n            border: 2px solid #dee2e6;\n            margin: 20px 0;\n            word-break: break-all;\n            line-height: 1.8;\n        }\n\n        .barcode-info {\n            color: #6c757d;\n            font-size: 0.9rem;\n            font-style: italic;\n        }\n\n        /* Seção PIX */\n        .pix-section {\n            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);\n            border: 2px solid #2196f3;\n            border-radius: 20px;\n            padding: 35px;\n            text-align: center;\n            margin: 35px 0;\n        }\n\n        .pix-title {\n            font-size: 1.8rem;\n            font-weight: 700;\n            color: #1565c0;\n            margin-bottom: 20px;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            gap: 10px;\n        }\n\n        .qr-placeholder {\n            width: 180px;\n            height: 180px;\n            border: 3px solid #1976d2;\n            border-radius: 16px;\n            background: white;\n            margin: 20px auto;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-size: 0.9rem;\n            color: #666;\n            text-align: center;\n            padding: 20px;\n        }\n\n        .pix-key-container {\n            margin-top: 25px;\n            background: white;\n            border-radius: 12px;\n            padding: 20px;\n            border: 1px solid #e3f2fd;\n        }\n\n        .pix-key {\n            background: #f5f5f5;\n            border: 2px solid #ddd;\n            border-radius: 8px;\n            padding: 15px;\n            font-family: 'Courier New', monospace;\n            font-size: 0.85rem;\n            color: #333;\n            word-break: break-all;\n            user-select: all;\n            cursor: text;\n            margin-bottom: 15px;\n            transition: all 0.3s ease;\n        }\n\n        .pix-key:focus {\n            outline: none;\n            border-color: #2196f3;\n            background: #e3f2fd;\n        }\n\n        .copy-button {\n            background: linear-gradient(135deg, #2196f3, #1976d2);\n            color: white;\n            border: none;\n            border-radius: 25px;\n            padding: 12px 25px;\n            cursor: pointer;\n            font-weight: 600;\n            font-size: 0.95rem;\n            transition: all 0.3s ease;\n            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);\n        }\n\n        .copy-button:hover {\n            transform: translateY(-2px);\n            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);\n        }\n\n        .copy-button:active {\n            transform: translateY(0);\n        }\n\n        /* Rodapé */\n        .footer {\n            background: #34495e;\n            color: white;\n            padding: 30px 40px;\n            text-align: center;\n            font-size: 0.9rem;\n            line-height: 1.8;\n        }\n\n        .footer-logo {\n            margin-bottom: 15px;\n            font-weight: 700;\n            font-size: 1.1rem;\n        }\n\n        /* Responsividade */\n        @media (max-width: 768px) {\n            body {\n                padding: 10px;\n            }\n\n            .content {\n                padding: 25px;\n            }\n\n            .header {\n                padding: 20px 25px;\n            }\n\n            .header-content {\n                flex-direction: column;\n                gap: 20px;\n                text-align: center;\n            }\n\n            .banco-info {\n                text-align: center;\n            }\n\n            .page-title {\n                font-size: 1.8rem;\n            }\n\n            .info-grid {\n                grid-template-columns: 1fr;\n            }\n\n            .barcode {\n                font-size: 14px;\n                letter-spacing: 1px;\n            }\n\n            .qr-placeholder {\n                width: 150px;\n                height: 150px;\n            }\n        }\n\n        /* Animações */\n        @keyframes fadeInUp {\n            from {\n                opacity: 0;\n                transform: translateY(30px);\n            }\n            to {\n                opacity: 1;\n                transform: translateY(0);\n            }\n        }\n\n        .section {\n            animation: fadeInUp 0.6s ease-out;\n        }\n\n        .section:nth-child(2) { animation-delay: 0.1s; }\n        .section:nth-child(3) { animation-delay: 0.2s; }\n        .section:nth-child(4) { animation-delay: 0.3s; }\n\n        /* Impressão */\n        @media print {\n            body {\n                background: white;\n                padding: 0;\n            }\n            \n            .boleto-container {\n                box-shadow: none;\n                border: 1px solid #ccc;\n            }\n            \n            .copy-button {\n                display: none;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"boleto-container\">\n        <!-- Cabeçalho -->\n        <header class=\"header\">\n            <div class=\"header-content\">\n                <div class=\"logo-section\">\n                    <div class=\"logo-placeholder\">ITÚ</div>\n                    <div>\n                        <h1>Banco Itaú</h1>\n                        <p>Feito para você</p>\n                    </div>\n                </div>\n                <div class=\"banco-info\">\n                    <p><strong>Agência:</strong> ${dados.agencia}</p>\n                    <p><strong>Conta:</strong> ${dados.conta}</p>\n                    <p><strong>Email:</strong> ${dados.emailBanco}</p>\n                    <p><strong>Telefone:</strong> ${dados.telefoneBanco}</p>\n                </div>\n            </div>\n        </header>\n\n        <!-- Conteúdo principal -->\n        <div class=\"content\">\n            <h2 class=\"page-title\">Boleto Bancário</h2>\n\n            <!-- Informações do Beneficiário -->\n            <div class=\"section\">\n                <div class=\"section-title\">Informações do Beneficiário</div>\n                <div class=\"info-grid\">\n                    <div class=\"field\">\n                        <div class=\"label\">Beneficiário/Cedente</div>\n                        <div class=\"value\">${dados.beneficiarioNome}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">CNPJ/CPF do Beneficiário</div>\n                        <div class=\"value\">${dados.beneficiarioCnpj}</div>\n                    </div>\n                </div>\n            </div>\n\n            <!-- Informações do Pagador -->\n            <div class=\"section\">\n                <div class=\"section-title\">Informações do Pagador</div>\n                <div class=\"info-grid\">\n                    <div class=\"field\">\n                        <div class=\"label\">Nome do Pagador</div>\n                        <div class=\"value\">${dados.nome}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">CPF</div>\n                        <div class=\"value\">${dados.cpf}</div>\n                    </div>\n                </div>\n            </div>\n\n            <!-- Detalhes do Pagamento -->\n            <div class=\"section\">\n                <div class=\"section-title\">Detalhes do Pagamento</div>\n                <div class=\"info-grid\">\n                    <div class=\"field\">\n                        <div class=\"label\">Tipo de Boleto</div>\n                        <div class=\"value\">${dados.tipoBoleto}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Número do Boleto</div>\n                        <div class=\"value\">${dados.numeroDoBoleto}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Valor</div>\n                        <div class=\"value highlight\">${formatarValor(dados.valor)}</div>\n                    </div>\n                    <div class=\"field\">\n                        <div class=\"label\">Data de Vencimento</div>\n                        <div class=\"value highlight\">${formatarData(dados.vencimento)}</div>\n                    </div>\n                </div>\n            </div>\n\n            <!-- Código de Barras -->\n            <div class=\"barcode-section\">\n                <h3 style=\"color: #002973; margin-bottom: 15px;\">Código de Barras</h3>\n                <div class=\"barcode\">${codigoBarras}</div>\n                <p class=\"barcode-info\">Utilize este código para pagamento em bancos, casas lotéricas ou internet banking</p>\n            </div>\n\n            <!-- PIX -->\n            <div class=\"pix-section\">\n                <div class=\"pix-title\">\n                    💎 Pague com PIX\n                </div>\n                <div class=\"qr-placeholder\">\n                    QR Code PIX\n                    <br><br>\n                    <small>Escaneie com o app do seu banco</small>\n                </div>\n                <p><strong>Ou copie e cole a chave PIX:</strong></p>\n                <div class=\"pix-key-container\">\n                    <div class=\"pix-key\" id=\"pixKey\">${dados.pixCopiaECola}</div>\n                    <button class=\"copy-button\" onclick=\"copyPixKey()\">\n                        📋 Copiar Chave PIX\n                    </button>\n                </div>\n            </div>\n        </div>\n\n        <!-- Rodapé -->\n        <footer class=\"footer\">\n            <div class=\"footer-logo\">🏦 Banco Itaú Unibanco S.A.</div>\n            <p>Este boleto foi gerado eletronicamente e tem a mesma validade de um documento impresso.</p>\n            <p>Para dúvidas ou problemas com este boleto, entre em contato com o beneficiário ou com nossos canais de atendimento.</p>\n            <p><strong>CNPJ:</strong> 60.701.190/0001-04 | <strong>SAC:</strong> 0800 728 0728</p>\n        </footer>\n    </div>\n\n    <script>\n        // Função para copiar a chave PIX\n        function copyPixKey() {\n            const pixKeyElement = document.getElementById('pixKey');\n            const pixKeyValue = pixKeyElement.textContent || pixKeyElement.innerText;\n            const button = event.target;\n            \n            // Método moderno (funciona na maioria dos navegadores atuais)\n            if (navigator.clipboard && navigator.clipboard.writeText) {\n                navigator.clipboard.writeText(pixKeyValue)\n                    .then(function() {\n                        showFeedback(button, '✅ Copiado!', 'success');\n                    })\n                    .catch(function(err) {\n                        console.error('Erro ao copiar:', err);\n                        fallbackCopy(pixKeyValue, button);\n                    });\n            } else {\n                // Fallback para navegadores mais antigos\n                fallbackCopy(pixKeyValue, button);\n            }\n        }\n\n        // Método alternativo para copiar\n        function fallbackCopy(text, button) {\n            const textarea = document.createElement('textarea');\n            textarea.value = text;\n            textarea.style.position = 'fixed';\n            textarea.style.opacity = '0';\n            textarea.style.pointerEvents = 'none';\n            \n            document.body.appendChild(textarea);\n            textarea.focus();\n            textarea.select();\n            \n            try {\n                const successful = document.execCommand('copy');\n                if (successful) {\n                    showFeedback(button, '✅ Copiado!', 'success');\n                } else {\n                    showFeedback(button, '❌ Erro ao copiar', 'error');\n                }\n            } catch (err) {\n                console.error('Erro no fallback:', err);\n                showFeedback(button, '❌ Erro ao copiar', 'error');\n            } finally {\n                document.body.removeChild(textarea);\n            }\n        }\n\n        // Feedback visual para o usuário\n        function showFeedback(button, message, type) {\n            const originalText = button.textContent;\n            const originalColor = button.style.background;\n            \n            button.textContent = message;\n            button.style.background = type === 'success' ? '#4caf50' : '#f44336';\n            \n            setTimeout(function() {\n                button.textContent = originalText;\n                button.style.background = originalColor;\n            }, 2000);\n        }\n\n        // Função para imprimir o boleto\n        function printBoleto() {\n            window.print();\n        }\n\n        // Adicionar funcionalidades quando a página carregar\n        document.addEventListener('DOMContentLoaded', function() {\n            // Adicionar botão de impressão\n            const printButton = document.createElement('button');\n            printButton.innerHTML = '🖨️ Imprimir Boleto';\n            printButton.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #002973, #0066cc); color: white; border: none; border-radius: 50px; padding: 15px 25px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 20px rgba(0, 41, 115, 0.3); transition: transform 0.3s ease; z-index: 1000;';\n            \n            printButton.addEventListener('click', printBoleto);\n            printButton.addEventListener('mouseenter', function() {\n                this.style.transform = 'translateY(-3px)';\n            });\n            printButton.addEventListener('mouseleave', function() {\n                this.style.transform = 'translateY(0)';\n            });\n            \n            document.body.appendChild(printButton);\n        });\n    </script>\n</body>\n</html>`;\n}\n\n// ===== FUNÇÃO PRINCIPAL =====\nfunction gerarBoleto(inputData) {\n    try {\n        // Extrair e processar dados\n        const dados = extrairDados(inputData);\n        \n        // Gerar template HTML\n        const htmlTemplate = criarTemplateHTML(dados);\n        \n        // Converter para base64\n        const base64Data = Buffer.from(htmlTemplate).toString('base64');\n        \n        // Retornar resultado estruturado\n        return [{\n            json: {\n                chatID: dados.chatID,\n                numeroBoleto: dados.numeroDoBoleto,\n                valor: dados.valor,\n                vencimento: dados.vencimento,\n                status: 'success',\n                message: 'Boleto gerado com sucesso'\n            },\n            binary: {\n                data: {\n                    data: base64Data,\n                    mimeType: 'text/html',\n                    fileName: 'boleto_' + String(dados.numeroDoBoleto).replace(/[^a-zA-Z0-9]/g, '_') + '.html'\n                }\n            }\n        }];\n        \n    } catch (error) {\n        console.error('Erro ao gerar boleto:', error);\n        \n        // Retorno de erro\n        return [{\n            json: {\n                status: 'error',\n                message: 'Erro ao gerar boleto: ' + error.message,\n                error: error.toString(),\n                chatID: 'N/A'\n            }\n        }];\n    }\n}\n\n// ===== EXECUÇÃO - AJUSTADO PARA SEUS INPUTS =====\n// Captura os dados usando exatamente seus inputs\nconst nome = $input.first().json['Nome do Pagador'];\nconst cpf = $input.first().json.CPF;\nconst tipoBoleto = $input.first().json['Tipo de Boleto'];\nconst valor = $input.first().json['Valor (R$)'];\nconst vencimento = $input.first().json.Vencimento;\nconst numeroDoBoleto = $input.first().json['Numero do boleto'];\nconst beneficiarioNome = $input.first().json['Beneficiário/Cedente'];\nconst beneficiarioCnpj = $input.first().json['CNPJ/CPF do Beneficiário'];\nconst chatID = $('Information Extractor1').first().json.output['Chat ID'];\n\n// Monta o objeto de input\nconst inputData = {\n    json: {\n        'Nome do Pagador': nome,\n        'CPF': cpf,\n        'Tipo de Boleto': tipoBoleto,\n        'Valor (R$)': valor,\n        'Vencimento': vencimento,\n        'Numero do boleto': numeroDoBoleto,\n        'Beneficiário/Cedente': beneficiarioNome,\n        'CNPJ/CPF do Beneficiário': beneficiarioCnpj,\n        'chatID': chatID,\n        // Campo PIX caso você queira adicionar depois\n        'Pix Copia e Cola': generateDefaultPix()\n    }\n};\n\n// Executar geração do boleto\nreturn gerarBoleto(inputData);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        80
+      ],
+      "id": "416608f0-4b69-4a5c-8049-835f8adc5c20",
+      "name": "boleto bancario"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet4": {
+      "main": [
+        [
+          {
+            "node": "boleto bancario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "boleto bancario": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3e808066-873c-4768-8033-3e82bc11f9ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c48e2c98b1577657f5682ba8f18e37b9e18872e6ce4f57951fd77f72b379825d"
+  },
+  "id": "KUusURWoKDeYhTS6",
+  "tags": []
+}
